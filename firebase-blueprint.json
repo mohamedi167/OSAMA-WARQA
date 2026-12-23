@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "WeddingInvitation": {
+      "title": "WeddingInvitation",
+      "description": "Public wedding invitation content editable exclusively by the authenticated wedding admin.",
+      "type": "object",
+      "properties": {
+        "brideName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Bride first or full display name in Arabic."
+        },
+        "groomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Groom first or full display name in Arabic."
+        },
+        "envelopePrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Call-to-action line beneath the wax fingerprint seal."
+        },
+        "eventDateTime": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$",
+          "description": "Local ISO datetime string driving the countdown timer and calendar invite."
+        },
+        "eventDateLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Optional custom Arabic display text for the event date."
+        },
+        "eventTimeLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Optional custom Arabic display text for the event time."
+        },
+        "verseText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Quranic verse displayed on the invitation."
+        },
+        "verseReference": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Surah and ayah reference."
+        },
+        "blessingText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Prophetic wedding blessing text."
+        },
+        "loveNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Personal romantic note from the couple."
+        },
+        "venueName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Wedding hall or venue name."
+        },
+        "venueAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260,
+          "description": "Full venue address."
+        },
+        "mapsUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Google Maps URL opened by guests."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s]*$",
+          "description": "WhatsApp number for guest RSVP confirmation."
+        },
+        "whatsappMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Default pre-filled WhatsApp RSVP message."
+        },
+        "closingText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Closing gratitude note."
+        },
+        "closingSignature": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Signature line at the end of the invitation."
+        },
+        "songUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1200,
+          "description": "Firebase Storage or direct HTTPS audio URL for background music."
+        },
+        "songTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Display name of the uploaded wedding song."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest admin update."
+        }
+      },
+      "required": [
+        "brideName",
+        "groomName",
+        "envelopePrompt",
+        "eventDateTime",
+        "verseText",
+        "blessingText",
+        "loveNote",
+        "venueName",
+        "venueAddress",
+        "closingText",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registry document granting admin edit access to a specific Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Admin account email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned role."
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/WeddingInvitation" },
+      "description": "Singleton wedding invitation settings at /settings/invitation (public read, admin write)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin allowlist keyed by Firebase Auth UID (owner read only, console managed)."
+    }
+  }
+}

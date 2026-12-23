@@ -1,0 +1,6 @@
+{
+  "name": "دعوة فرح شهد وزياد",
+  "description": "دعوة زفاف إلكترونية فاخرة باللون البرجندي والذهبي مع ظرف تفاعلي ثلاثي الأبعاد ولوحة تحكم عبر Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

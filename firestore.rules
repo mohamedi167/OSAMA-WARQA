@@ -1,0 +1,159 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.email == 'mohamednosseir033@gmail.com' &&
+          request.auth.token.email_verified == true
+        )
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isSafeHttpOrEmpty(url) {
+      return url == '' || url.matches('^https://.*');
+    }
+
+    function isSafeSongUrl(url) {
+      return url == '' ||
+        url.matches('^https://.*') ||
+        (url.matches('^/assets/[a-zA-Z0-9_\\-./]+$') && !url.matches('.*\\.\\..*'));
+    }
+
+    function isValidInvitation(data) {
+      return data.keys().hasAll([
+        'brideName',
+        'groomName',
+        'envelopePrompt',
+        'eventDateTime',
+        'verseText',
+        'blessingText',
+        'loveNote',
+        'venueName',
+        'venueAddress',
+        'closingText',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'brideName',
+        'groomName',
+        'envelopePrompt',
+        'eventDateTime',
+        'eventDateLabel',
+        'eventTimeLabel',
+        'verseText',
+        'verseReference',
+        'blessingText',
+        'loveNote',
+        'venueName',
+        'venueAddress',
+        'mapsUrl',
+        'whatsappNumber',
+        'whatsappMessage',
+        'closingText',
+        'closingSignature',
+        'songUrl',
+        'songTitle',
+        'updatedAt'
+      ]) &&
+      data.brideName is string && data.brideName.size() >= 1 && data.brideName.size() <= 60 &&
+      data.groomName is string && data.groomName.size() >= 1 && data.groomName.size() <= 60 &&
+      data.envelopePrompt is string && data.envelopePrompt.size() >= 1 && data.envelopePrompt.size() <= 120 &&
+      data.eventDateTime is string && data.eventDateTime.size() >= 10 && data.eventDateTime.size() <= 40 &&
+      data.eventDateTime.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$') &&
+      isOptionalString(data, 'eventDateLabel', 100) &&
+      isOptionalString(data, 'eventTimeLabel', 60) &&
+      data.verseText is string && data.verseText.size() >= 1 && data.verseText.size() <= 600 &&
+      isOptionalString(data, 'verseReference', 60) &&
+      data.blessingText is string && data.blessingText.size() >= 1 && data.blessingText.size() <= 300 &&
+      data.loveNote is string && data.loveNote.size() >= 1 && data.loveNote.size() <= 600 &&
+      data.venueName is string && data.venueName.size() >= 1 && data.venueName.size() <= 140 &&
+      data.venueAddress is string && data.venueAddress.size() >= 1 && data.venueAddress.size() <= 260 &&
+      isOptionalString(data, 'mapsUrl', 1000) &&
+      (!('mapsUrl' in data) || isSafeHttpOrEmpty(data.mapsUrl)) &&
+      isOptionalString(data, 'whatsappNumber', 24) &&
+      (!('whatsappNumber' in data) || data.whatsappNumber.matches('^[0-9+\\-\\s]*$')) &&
+      isOptionalString(data, 'whatsappMessage', 300) &&
+      data.closingText is string && data.closingText.size() >= 1 && data.closingText.size() <= 400 &&
+      isOptionalString(data, 'closingSignature', 100) &&
+      isOptionalString(data, 'songUrl', 1200) &&
+      (!('songUrl' in data) || isSafeSongUrl(data.songUrl)) &&
+      isOptionalString(data, 'songTitle', 120) &&
+      data.updatedAt == request.time;
+    }
+
+    // Singleton public wedding invitation settings
+    match /settings/{docId} {
+      allow get: if isValidId(docId) && docId == 'invitation';
+      allow list: if false;
+
+      allow create: if isValidId(docId) &&
+        docId == 'invitation' &&
+        isValidInvitation(incoming()) &&
+        isAdmin();
+
+      allow update: if isValidId(docId) &&
+        docId == 'invitation' &&
+        isValidInvitation(incoming()) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brideName',
+          'groomName',
+          'envelopePrompt',
+          'eventDateTime',
+          'eventDateLabel',
+          'eventTimeLabel',
+          'verseText',
+          'verseReference',
+          'blessingText',
+          'loveNote',
+          'venueName',
+          'venueAddress',
+          'mapsUrl',
+          'whatsappNumber',
+          'whatsappMessage',
+          'closingText',
+          'closingSignature',
+          'songUrl',
+          'songTitle',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Admin allowlist registry (console managed, owner self-read only)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

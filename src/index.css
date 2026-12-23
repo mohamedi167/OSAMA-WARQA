@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #6d0f24;
+  --color-burgundy-deep: #4e0919;
+  --color-burgundy-velvet: #590b1d;
+  --color-burgundy-soft: #7f152d;
+  --color-gold: #d4af37;
+  --color-gold-bright: #f2d985;
+  --color-gold-muted: #c9a646;
+  --color-gold-deep: #9c7a1f;
+  --color-ivory-gold: #f6e7bd;
+
+  --font-display: "Aref Ruqaa", serif;
+  --font-body: "Amiri", Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: #6d0f24;
+    color: #f6e7bd;
+    font-family: "Amiri", Georgia, serif;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #6d0f24;
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    outline-color: #f2d985;
+  }
+}
+
+.font-ruqaa {
+  font-family: "Aref Ruqaa", serif;
+}
+
+.font-amiri {
+  font-family: "Amiri", Georgia, serif;
+}
+
+.gold-foil-text {
+  background: linear-gradient(
+    135deg,
+    #b68d23 0%,
+    #f3db8b 28%,
+    #d4af37 52%,
+    #fff1be 74%,
+    #b68d23 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-hairline {
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0) 0%,
+    rgba(212, 175, 55, 0.72) 50%,
+    rgba(212, 175, 55, 0) 100%
+  );
+}
+
+.gold-button {
+  background: linear-gradient(135deg, #c99f2c 0%, #ebd27b 50%, #c69a26 100%);
+  color: #3d0613;
+  box-shadow:
+    0 10px 30px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 248, 220, 0.65);
+}
+
+.gold-button:hover {
+  filter: brightness(1.06);
+}
+
+.paper-grain {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(35, 3, 10, 0.55), transparent 60%);
+}
+
+.envelope-perspective {
+  perspective: 1600px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pulse,
+  .animate-petal {
+    animation: none !important;
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg) rotateY(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  80% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 36px), 108vh, 0) rotate(var(--drift-rot, 290deg))
+      rotateY(180deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal {
+  animation: petal-drift var(--drift-dur, 14s) linear var(--drift-delay, 0s) infinite;
+}
+
+@keyframes seal-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(212, 175, 55, 0.42),
+      0 18px 36px -8px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow:
+      0 0 0 18px rgba(212, 175, 55, 0),
+      0 22px 44px -8px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.seal-breathe {
+  animation: seal-breathe 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-breathe {
+    animation: none;
+  }
+}
