@@ -22,7 +22,8 @@ export class WeddingAudioEngine {
   ];
 
   setSource(url: string): void {
-    const clean = (url || '').trim();
+    const raw = (url || '').trim();
+    const clean = raw.startsWith('/assets/') ? import.meta.env.BASE_URL + raw.slice(1) : raw;
     if (clean === this.currentUrl) return;
     this.currentUrl = clean;
 

@@ -72,9 +72,9 @@ export const DEFAULT_INVITATION: InvitationData = {
   songTitle: 'أغنية الفرح',
 };
 
-export const BURGUNDY_PAPER_BG = '/src/assets/images/burgundy_paper_bg_1798065783041.jpg';
-export const ENVELOPE_GOLD_LINING = '/src/assets/images/envelope_gold_lining_1798065784843.jpg';
-export const GOLD_WAX_CREST = '/src/assets/images/gold_wax_crest_1798065786489.jpg';
+export const BURGUNDY_PAPER_BG = import.meta.env.BASE_URL + 'src/assets/images/burgundy_paper_bg_1798065783041.jpg';
+export const ENVELOPE_GOLD_LINING = import.meta.env.BASE_URL + 'src/assets/images/envelope_gold_lining_1798065784843.jpg';
+export const GOLD_WAX_CREST = import.meta.env.BASE_URL + 'src/assets/images/gold_wax_crest_1798065786489.jpg';
 
 export function parseEventDate(dateTimeStr: string): Date {
   const safe = EVENT_DATETIME_REGEX.test(dateTimeStr)
