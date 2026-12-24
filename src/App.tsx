@@ -13,6 +13,7 @@ import {
   db,
   handleFirestoreError,
   INVITATION_DOC_PATH,
+  INVITATION_ID,
   OperationType,
   testConnection,
 } from './lib/firebase';
@@ -46,7 +47,7 @@ function WeddingApp() {
   // Real-time guest sync on singleton invitation document
   useEffect(() => {
     const unsubDoc = onSnapshot(
-      doc(db, 'settings', 'invitation'),
+      doc(db, 'settings', INVITATION_ID),
       (snap) => {
         if (snap.exists()) {
           const remote = snap.data() as Partial<InvitationData>;

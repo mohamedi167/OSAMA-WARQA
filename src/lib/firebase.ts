@@ -16,7 +16,9 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 
-export const INVITATION_DOC_PATH = 'settings/invitation';
+const site = import.meta.env.BASE_URL.replace(/\//g, '').replace(/[^a-zA-Z0-9_-]/g, '-');
+export const INVITATION_ID = !site || site === 'OSAMA-WARQA' ? 'invitation' : site;
+export const INVITATION_DOC_PATH = 'settings/' + INVITATION_ID;
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'mohamednosseir033@gmail.com';
 
 export enum OperationType {

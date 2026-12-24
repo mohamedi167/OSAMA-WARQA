@@ -112,16 +112,14 @@ service cloud.firestore {
 
     // Singleton public wedding invitation settings
     match /settings/{docId} {
-      allow get: if isValidId(docId) && docId == 'invitation';
+      allow get: if isValidId(docId);
       allow list: if false;
 
       allow create: if isValidId(docId) &&
-        docId == 'invitation' &&
         isValidInvitation(incoming()) &&
         isAdmin();
 
       allow update: if isValidId(docId) &&
-        docId == 'invitation' &&
         isValidInvitation(incoming()) &&
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([

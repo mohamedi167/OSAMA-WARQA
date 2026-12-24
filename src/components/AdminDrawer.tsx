@@ -31,6 +31,7 @@ import {
   db,
   handleFirestoreError,
   INVITATION_DOC_PATH,
+  INVITATION_ID,
   OperationType,
   storage,
 } from '../lib/firebase';
@@ -248,7 +249,7 @@ export function AdminDrawer({
         updatedAt: serverTimestamp(),
       };
 
-      await setDoc(doc(db, 'settings', 'invitation'), payload);
+      await setDoc(doc(db, 'settings', INVITATION_ID), payload);
       setSaveMessage({ type: 'ok', text: 'تم الحفظ بنجاح! التعديلات ظهرت لكل الضيوف فوراً.' });
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
